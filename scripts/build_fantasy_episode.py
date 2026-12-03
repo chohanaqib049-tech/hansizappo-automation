@@ -158,9 +158,9 @@ def main():
         make_scene(s["visual"],s["caption"],image,i,len(data["segments"]))
         secs=duration(audio); frames=max(1,round(secs*25))
         # Slow cinematic camera drift, animated light flicker and particles from scene artwork.
-        run(["ffmpeg","-y","-loop","1","-framerate","25","-i",str(image),"-t",f"{secs:.3f}",
+        run(["ffmpeg","-y","-loop","1","-framerate","25","-i",str(image),"-i",str(audio),"-t",f"{secs:.3f}",
              "-vf","zoompan=z='min(zoom+0.00055,1.045)':x='iw/2-(iw/zoom/2)+sin(on/55)*5':y='ih/2-(ih/zoom/2)+cos(on/70)*4':d=1:s=1280x720:fps=25,format=yuv420p",
-             "-an","-c:v","libx264","-preset","veryfast","-crf","21","-r","25",str(clip)])
+             "-map","0:v:0","-map","1:a:0","-c:v","libx264","-preset","veryfast","-crf","21","-r","25","-c:a","aac","-b:a","128k","-shortest",str(clip)])
         rendered.append(clip)
     listing=WORK/"concat.txt"
     listing.write_text("".join(f"file '{p.as_posix()}'\n" for p in rendered),encoding="utf-8")
